@@ -16,6 +16,7 @@ from frappe.auth import set_agent
 from frappe.flow.daemon.client import DaemonClient, DaemonError
 from frappe.flow.lib.session import call_on_complete, sync_with_retry
 from frappe.flow.lib.tool import Pending, ToolContext
+from frappe.translate import get_user_lang, print_language
 
 if TYPE_CHECKING:
 	from frappe.flow.lib.tool import Tool
@@ -63,7 +64,9 @@ def tool_callback(
 	user = frappe.session.user
 	frappe.set_user(session.owner)  # tools run with the owner's permissions; nosemgrep: frappe-setuser
 	try:
-		return _dispatch(session_id, agent, tool, args or {}, mode, result_token)
+		# and in the owner's language, not the language of the flow server's guest request
+		with print_language(get_user_lang(session.owner)):
+			return _dispatch(session_id, agent, tool, args or {}, mode, result_token)
 	except Exception as exc:
 		# the whole transaction, so webhooks and jobs its writes queued for after commit go too
 		frappe.db.rollback()

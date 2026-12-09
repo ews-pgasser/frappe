@@ -139,7 +139,7 @@ def find_doctypes(
 def _describe_field(df: DocField, is_submittable: bool) -> dict[str, Any]:
 	field: dict[str, Any] = {
 		"fieldname": df.fieldname,
-		"label": df.label,
+		"label": _(df.label) if df.label else None,
 		"type": df.fieldtype,
 		"options": df.options,
 		"required": bool(df.reqd),
